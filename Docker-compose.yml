@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  # Lab principal Bash (Debian)
+  lab-bash:
+    image: debian:stable-slim
+    container_name: debian_lab
+    tty: true
+    stdin_open: true
+    ports:
+      - "80:80"
+  # Service de Base de Donnees
+  database:
+    image: mysql:8.0
+    container_name: mysql_server
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_fst
+    ports:
+      - "3306:3306"
+
+  # Optionnel : Kali pour la securite
+  security-lab:
+    image: kalilinux/kali-rolling
+    container_name: kali_lab
+    tty: true
+    stdin_open: true
