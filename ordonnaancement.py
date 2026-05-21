@@ -1,60 +1,130 @@
-def srtf(processes):
-    n = len(processes)
-    remaining = [p[1] for p in processes]
-    t = 0
-    completed = 0
-    waiting_time = [0] * n
-    
-    while completed < n:
-        idx = -1
-        min_rem = 9999
-        for i in range(n):
-            if processes[i][2] <= t and remaining[i] > 0:
-                if remaining[i] < min_rem:
-                    min_rem = remaining[i]
-                    idx = i
-        if idx == -1:
-            t += 1
-            continue
-        remaining[idx] -= 1
-        t += 1
-        if remaining[idx] == 0:
-            completed += 1
-            waiting_time[idx] = t - processes[idx][2] - processes[idx][1]
-    
-    print("SRTF:")
-    for i in range(n):
-        print(processes[i][0], "attente:", waiting_time[i])
-    print("Moyenne:", sum(waiting_time)/n)
+# ROUND ROBIN
 
-def round_robin(processes, quantum):
+def round_robin(processes, burst_time, quantum):
+
     n = len(processes)
-    remaining = [p[1] for p in processes]
+
+    remaining = burst_time[:]
+
     waiting_time = [0] * n
-    t = 0
-    
-    while any(r > 0 for r in remaining):
+
+    time = 0
+
+    print("\n===== ROUND ROBIN =====")
+
+    while True:
+
+        done = True
+
         for i in range(n):
+
             if remaining[i] > 0:
+
+                done = False
+
                 if remaining[i] > quantum:
-                    t += quantum
+
+                    print(f"{processes[i]} : {time} -> {time + quantum}")
+
+                    time += quantum
+
                     remaining[i] -= quantum
+
                 else:
-                    t += remaining[i]
-                    waiting_time[i] = t - processes[i][1]
+
+                    print(f"{processes[i]} : {time} -> {time + remaining[i]}")
+
+                    time += remaining[i]
+
+                    waiting_time[i] = time - burst_time[i]
+
                     remaining[i] = 0
-    
-    print("Round Robin:")
+
+        if done:
+            break
+
+    average = sum(waiting_time) / n
+
+    print("\nWaiting Time:")
     for i in range(n):
-        print(processes[i][0], "attente:", waiting_time[i])
-    print("Moyenne:", sum(waiting_time)/n)
+        print(processes[i], "=", waiting_time[i])
 
-processes = [
-    ("P1", 6, 0),
-    ("P2", 4, 1),
-    ("P3", 2, 2),
-    ("P4", 8, 3)
-]
+    print("Average Waiting Time =", average)
 
-srtf(processes)
-round_robin(processes, quantum=3)
+
+# SRTF
+
+def srtf(processes, burst_time):
+
+    n = len(processes)
+
+    remaining = burst_time[:]
+
+    complete = 0
+
+    time = 0
+
+    minm = 999999
+
+    shortest = 0
+
+    finish_time = 0
+
+    waiting_time = [0] * n
+
+    print("\n===== SRTF =====")
+
+    while complete != n:
+
+        minm = 999999
+
+        for j in range(n):
+
+            if remaining[j] > 0 and remaining[j] < minm:
+
+                minm = remaining[j]
+
+                shortest = j
+
+        print(f"{processes[shortest]} : {time} -> {time+1}")
+
+        remaining[shortest] -= 1
+
+        minm = remaining[shortest]
+
+        if minm == 0:
+            minm = 999999
+
+        if remaining[shortest] == 0:
+
+            complete += 1
+
+            finish_time = time + 1
+
+            waiting_time[shortest] = finish_time - burst_time[shortest]
+
+            if waiting_time[shortest] < 0:
+                waiting_time[shortest] = 0
+
+        time += 1
+
+    average = sum(waiting_time) / n
+
+    print("\nWaiting Time:")
+
+    for i in range(n):
+        print(processes[i], "=", waiting_time[i])
+
+    print("Average Waiting Time =", average)
+
+
+# MAIN
+processes = ["P1", "P2", "P3"]
+
+burst_time = [10, 5, 8]
+
+quantum = 2
+
+round_robin(processes, burst_time, quantum)
+
+srtf(processes, burst_time)
