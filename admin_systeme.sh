@@ -4,7 +4,7 @@
 # Description: Administration automatisée
 
 # Créer un utilisateur
-creer_utilisateur() {
+creer_utilisate0ur() {
     echo "Création de l'utilisateur: $1"
     useradd -m -s /bin/bash $1
     echo "Utilisateur $1 créé avec succès!"

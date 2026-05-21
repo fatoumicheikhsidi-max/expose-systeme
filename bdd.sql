@@ -69,3 +69,4 @@ SELECT annee, AVG(note_moy) AS moyenne FROM etudiants GROUP BY annee;
 
 -- Top student
 SELECT nom, prenom, note_moy FROM etudiants ORDER BY note_moy DESC LIMIT 1;
+
